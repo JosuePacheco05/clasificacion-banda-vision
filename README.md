@@ -7,11 +7,12 @@ Todo con procesamiento de imágenes clásico en **OpenCV**, sin redes neuronales
 Práctica de Sistemas de Visión Artificial, Ingeniería Mecatrónica, IPN UPIIH.
 
 <p align="center">
-  <img src="docs/capturas/resultado_1.jpg" width="24%" alt="Rojo rectángulo"/>
-  <img src="docs/capturas/resultado_5.jpg" width="24%" alt="Azul triángulo"/>
-  <img src="docs/capturas/resultado_12.jpg" width="24%" alt="Azul círculo"/>
-  <img src="docs/capturas/resultado_16.jpg" width="24%" alt="Verde cuadrado"/>
+  <img src="docs/capturas/montaje/rojo_cuadrado.jpg" width="24%" alt="Montaje: la cámara sobre la banda y en la laptop el letrero ROJO - CUADRADO"/>
+  <img src="docs/capturas/montaje/azul_cuadrado.jpg" width="24%" alt="Montaje con un cuadrado azul en la banda"/>
+  <img src="docs/capturas/montaje/verde_triangulo.jpg" width="24%" alt="Montaje con un triángulo verde detectado"/>
+  <img src="docs/capturas/montaje/verde_rectangulo.jpg" width="24%" alt="Prisma verde en la zona de inspección"/>
 </p>
+<p align="center"><sub>El sistema funcionando en vivo: la cámara sobre la banda, la ESP32 en la protoboard y en la laptop el color y la figura detectados.</sub></p>
 
 ## Cómo funciona
 
@@ -36,9 +37,49 @@ Práctica de Sistemas de Visión Artificial, Ingeniería Mecatrónica, IPN UPIIH
 
 Solo la máscara del color correcto contiene la pieza; los bordes de Canny, en cambio, responden a todo lo que hay en la mesa. Por eso se segmenta primero por color.
 
+<p align="center">
+  <img src="docs/capturas/fondo_quieto.jpg" width="24%" alt="Banda vacía usada para medir la croma del fondo"/>
+  <img src="docs/capturas/segmentada_1.jpg" width="24%" alt="Imagen segmentada: rectángulo rojo"/>
+  <img src="docs/capturas/segmentada_5.jpg" width="24%" alt="Imagen segmentada: triángulo azul"/>
+  <img src="docs/capturas/segmentada_12.jpg" width="24%" alt="Imagen segmentada: círculo azul"/>
+</p>
+<p align="center"><sub>La banda vacía con la que se calibra el fondo y tres imágenes segmentadas: todo en negro excepto la pieza.</sub></p>
+
 ## Resultados
 
 En la sesión final se guardaron 21 capturas. **Las 17 piezas que el programa clasificó quedaron con el color y la figura correctos.** En 3 la pieza estaba fuera de la zona o en la orilla de la banda cuando se tomó la foto, y en 1 no había pieza. Es decir, 17 de 20 piezas se clasificaron al primer paso, sin errores de color ni de figura: lo que falta afinar es la sincronización entre el frenado y la foto.
+
+### Las 17 piezas clasificadas
+
+Cada captura lleva el contorno, el centroide, la etiqueta y, entre paréntesis, la razón lado largo ÷ lado corto.
+
+<p align="center">
+  <img src="docs/capturas/resultado_1.jpg" width="24%" alt="Resultado 1"/>
+  <img src="docs/capturas/resultado_8.jpg" width="24%" alt="Resultado 8"/>
+  <img src="docs/capturas/resultado_3.jpg" width="24%" alt="Resultado 3"/>
+  <img src="docs/capturas/resultado_19.jpg" width="24%" alt="Resultado 19"/>
+</p>
+<p align="center">
+  <img src="docs/capturas/resultado_13.jpg" width="24%" alt="Resultado 13"/>
+  <img src="docs/capturas/resultado_2.jpg" width="24%" alt="Resultado 2"/>
+  <img src="docs/capturas/resultado_6.jpg" width="24%" alt="Resultado 6"/>
+  <img src="docs/capturas/resultado_17.jpg" width="24%" alt="Resultado 17"/>
+</p>
+<p align="center">
+  <img src="docs/capturas/resultado_10.jpg" width="24%" alt="Resultado 10"/>
+  <img src="docs/capturas/resultado_20.jpg" width="24%" alt="Resultado 20"/>
+  <img src="docs/capturas/resultado_16.jpg" width="24%" alt="Resultado 16"/>
+  <img src="docs/capturas/resultado_7.jpg" width="24%" alt="Resultado 7"/>
+</p>
+<p align="center">
+  <img src="docs/capturas/resultado_18.jpg" width="24%" alt="Resultado 18"/>
+  <img src="docs/capturas/resultado_11.jpg" width="24%" alt="Resultado 11"/>
+  <img src="docs/capturas/resultado_21.jpg" width="24%" alt="Resultado 21"/>
+  <img src="docs/capturas/resultado_5.jpg" width="24%" alt="Resultado 5"/>
+</p>
+<p align="center">
+  <img src="docs/capturas/resultado_12.jpg" width="24%" alt="Resultado 12"/>
+</p>
 
 Las primeras versiones usaban una banda con partes rojizas y casi todo salía como color "Otro". Cambiar a una banda negra y separar por croma fue lo que lo resolvió.
 
