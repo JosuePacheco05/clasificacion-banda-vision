@@ -1,23 +1,21 @@
-# ==========================================================
-#  Práctica: Detección de colores y figuras en banda transportadora
-#  Sistemas de Visión Artificial - Josué Pacheco
+# Práctica de detección de colores y figuras en una banda transportadora
+# Sistemas de Visión Artificial - Josué Pacheco
 #
-#  Pasos: tomar foto -> limpiar -> separar las piezas de la banda negra -> segmentar por color -> clasificar
-#  Colores: rojo, verde, azul     Figuras: triángulo, cuadrado, rectángulo, círculo
-#  Sin redes neuronales: solo procesamiento digital de imágenes
+# Pasos: tomar foto -> limpiar -> separar las piezas de la banda negra -> segmentar por color -> clasificar
+# Colores: rojo, verde, azul     Figuras: triángulo, cuadrado, rectángulo, círculo
+# Sin redes neuronales: solo procesamiento digital de imágenes
 #
-#  Teclas: c calibrar todo | f banda vacía otra vez | z esquinas de la banda | a zona amarilla
-#          p pausa | v ver pasos | g guardar captura | r reiniciar conteo | q o Esc salir (en cualquier ventana)
-# ==========================================================
+# Teclas: c calibrar todo | f banda vacía otra vez | z esquinas de la banda | a zona amarilla
+#         p pausa | v ver pasos | g guardar captura | r reiniciar conteo | q o Esc salir (en cualquier ventana)
 
-import cv2                         # OpenCV: procesamiento de imágenes
-import numpy as np                 # Para manejar matrices (kernels, rangos)
-import serial                      # pySerial: comunicación con la ESP32
+import cv2
+import numpy as np
+import serial                      # pySerial, para hablar con la ESP32
 import time
 import json
 import os
 
-# ---------- Configuración ----------
+# Configuración
 CAMARA = 1                 # cámara web USB (0 es la de la laptop)
 PUERTO = "COM4"            # puerto de la ESP32
 VELOCIDAD = 50             # velocidad normal de la banda en % (cuando no hay piezas a la vista)
@@ -43,7 +41,7 @@ rangos = {
 colores_dibujo = {"Rojo": (0, 0, 255), "Verde": (0, 200, 0), "Azul": (255, 90, 0)}
 
 
-# ---------- 1. Comunicación con la banda (ESP32) ----------
+# 1. Comunicación con la banda (ESP32)
 class Banda:
     def __init__(self):
         self.vel = None
@@ -75,7 +73,7 @@ class Banda:
             self.enviar("0" if porcentaje >= 100 else str(max(1, porcentaje // 10)))   # 1..9 = 10..90 %, 0 = 100 %
 
 
-# ---------- 2. Limpiar la imagen ----------
+# 2. Limpiar la imagen
 def limpiar(imagen):
     imagen = cv2.medianBlur(imagen, 5)               # mediana: quita ruido sal y pimienta
     return cv2.GaussianBlur(imagen, (3, 3), 0)       # gaussiano chico: suaviza sin borrar las orillas
@@ -87,7 +85,7 @@ def croma(imagen):
     return imagen.max(axis=2) - imagen.min(axis=2)
 
 
-# ---------- 3. Segmentar por color ----------
+# 3. Segmentar por color
 def segmentar(imagen, cal, mascara_banda):
     limpia = limpiar(imagen)
     hsv = cv2.cvtColor(limpia, cv2.COLOR_BGR2HSV)
@@ -95,7 +93,7 @@ def segmentar(imagen, cal, mascara_banda):
     de_color = np.where(croma(limpia) > cal["umbral_croma"], 255, 0).astype(np.uint8)
     de_color = cv2.bitwise_and(de_color, mascara_banda)              # solo dentro de la banda
     mascaras = {}
-    for nombre, lista in rangos.items():                             # una máscara por cada color
+    for nombre, lista in rangos.items():
         mascara = np.zeros(mascara_banda.shape, np.uint8)
         for bajo, alto in lista:                                     # (el rojo tiene dos rangos)
             mascara = cv2.bitwise_or(mascara, cv2.inRange(hsv, np.array(bajo), np.array(alto)))
@@ -123,7 +121,7 @@ def cara_superior(contorno, hsv):
     return max(contornos, key=cv2.contourArea) + desplazamiento
 
 
-# ---------- 4. Clasificar la figura ----------
+# 4. Clasificar la figura
 def figura(contorno, umbral_rectangulo):
     area = cv2.contourArea(contorno)
     # ¿Qué tanto llena la pieza a la figura más pequeña que la encierra?
@@ -146,16 +144,16 @@ def figura(contorno, umbral_rectangulo):
     return "Cuadrado", aspecto
 
 
-# ---------- 5. Detectar piezas sobre la banda ----------
+# 5. Detectar piezas sobre la banda
 def detectar(frame, cal, mascara_banda):
     mascaras, bordes, hsv = segmentar(frame, cal, mascara_banda)
     area_banda = cv2.countNonZero(mascara_banda)
     orilla = cv2.subtract(mascara_banda, cv2.erode(mascara_banda, kernel))   # línea en la orilla de la banda
     piezas = []
     mascara_piezas = np.zeros(mascara_banda.shape, np.uint8)
-    for nombre, mascara in mascaras.items():                        # recorre cada color
+    for nombre, mascara in mascaras.items():
         contornos, _ = cv2.findContours(mascara, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
-        for c in contornos:                                         # recorre cada contorno de ese color
+        for c in contornos:
             area = cv2.contourArea(c)
             if area < AREA_MINIMA or area > 0.4 * area_banda:
                 continue                                            # ruido o algo demasiado grande
@@ -169,7 +167,7 @@ def detectar(frame, cal, mascara_banda):
             (_, (rw, rh), _) = cv2.minAreaRect(c)
             if max(rw, rh) > 3 * max(min(rw, rh), 1):
                 continue                                            # tira muy alargada
-            m = cv2.moments(c)                                      # centroide con momentos
+            m = cv2.moments(c)
             centro = (int(m["m10"] / m["m00"]), int(m["m01"] / m["m00"]))
             nombre_figura, aspecto = figura(c, cal["umbral_rectangulo"])
             piezas.append({"color": nombre, "figura": nombre_figura, "aspecto": aspecto, "area": area,
@@ -224,7 +222,7 @@ def foto_quieta(cap, mascara_banda):
     return f
 
 
-# ---------- 6. Calibración ----------
+# 6. Calibración
 def guardar_cal(cal):
     json.dump(cal, open(archivo_cal, "w"), indent=2)
 
@@ -416,7 +414,7 @@ def calibrar_todo(cap, banda, cal):
     print("Calibración guardada en calibracion.json")
 
 
-# ---------- Programa principal ----------
+# Programa principal
 def bucle(cap, banda):
     os.makedirs(carpeta_fotos, exist_ok=True)
     ret, frame = cap.read()
