@@ -10,10 +10,7 @@ Práctica de Sistemas de Visión Artificial, Ingeniería Mecatrónica, IPN UPIIH
   <img src="docs/capturas/resultado_1.jpg" width="32%" alt="Resultado con contorno, centroide y etiqueta"/>
 </p>
 
-<p align="center">
-  <a href="docs/video.mp4"><img src="docs/video_portada.jpg" width="35%" alt="La banda clasificando piezas"/></a>
-  <br><sub>▶ Video en funcionamiento</sub>
-</p>
+https://github.com/user-attachments/assets/225d10fc-9126-4235-a2e3-5dd6fa1a71c1
 
 ```
  webcam ──► laptop (Python + OpenCV) ──serial──► ESP32 ──► TB6612FNG ──► motor de la banda
